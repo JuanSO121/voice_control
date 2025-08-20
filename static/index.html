@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control por Voz - Robot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Control por Voz del Robot</h1>
+            <div id="status" class="status">
+                <span id="whisper-status">Whisper: ⏳</span>
+                <span id="ros-status">ROS: ⏳</span>
+            </div>
+        </header>
+
+        <main>
+            <!-- Sección de Grabación de Voz -->
+            <section class="voice-section">
+                <h2>🎤 Grabación de Voz</h2>
+                <div class="voice-controls">
+                    <button id="recordBtn" class="btn btn-record">
+                        🎙️ Grabar Comando
+                    </button>
+                    <button id="stopBtn" class="btn btn-stop" disabled>
+                        ⏹️ Detener
+                    </button>
+                </div>
+                <div id="recording-status" class="recording-status">
+                    Listo para grabar
+                </div>
+            </section>
+
+            <!-- Sección de Subida de Archivo -->
+            <section class="upload-section">
+                <h2>📁 Subir Archivo de Audio</h2>
+                <div class="upload-controls">
+                    <input type="file" id="audioFile" accept="audio/*" class="file-input">
+                    <button id="uploadBtn" class="btn btn-upload">
+                        📤 Procesar Audio
+                    </button>
+                </div>
+            </section>
+
+            <!-- Resultados -->
+            <section class="results-section">
+                <h2>📝 Resultado</h2>
+                <div id="transcription" class="transcription">
+                    La transcripción aparecerá aquí...
+                </div>
+                <div id="response" class="response">
+                    La respuesta del sistema aparecerá aquí...
+                </div>
+            </section>
+
+            <!-- Comandos Disponibles -->
+            <section class="commands-section">
+                <h2>📋 Comandos Disponibles</h2>
+                <div class="commands-grid">
+                    <div class="command-category">
+                        <h3>🚀 Movimiento</h3>
+                        <ul>
+                            <li>"Adelante" / "Avanzar"</li>
+                            <li>"Atrás" / "Retroceder"</li>
+                            <li>"Izquierda" / "Derecha"</li>
+                            <li>"Parar" / "Detener"</li>
+                        </ul>
+                    </div>
+                    <div class="command-category">
+                        <h3>🗺️ Exploración</h3>
+                        <ul>
+                            <li>"Explorar" / "Mapear"</li>
+                            <li>"Pausar exploración"</li>
+                            <li>"Continuar exploración"</li>
+                        </ul>
+                    </div>
+                    <div class="command-category">
+                        <h3>ℹ️ Estado</h3>
+                        <ul>
+                            <li>"Estado" / "Status"</li>
+                            <li>"¿Dónde estás?"</li>
+                            <li>"Posición"</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
