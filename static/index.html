@@ -3,90 +3,413 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control por Voz - Robot</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <title>Control por Voz + IA - Robot Explorador</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+        }
+
+        .status {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .status span {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            font-weight: bold;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .btn-record {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .btn-record:hover:not(:disabled) {
+            background: linear-gradient(45deg, #38a169, #2f855a);
+            transform: translateY(-2px);
+        }
+
+        .btn-stop {
+            background: linear-gradient(45deg, #f56565, #e53e3e);
+            color: white;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: linear-gradient(45deg, #e53e3e, #c53030);
+            transform: translateY(-2px);
+        }
+
+        .btn-upload, .btn-chat {
+            background: linear-gradient(45deg, #4299e1, #3182ce);
+            color: white;
+        }
+
+        .btn-upload:hover:not(:disabled), .btn-chat:hover:not(:disabled) {
+            background: linear-gradient(45deg, #3182ce, #2b77cb);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-input {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 2px dashed #cbd5e0;
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        .recording-status {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .recording-status.recording {
+            background: #fed7d7;
+            color: #c53030;
+            animation: pulse 1.5s infinite;
+        }
+
+        .recording-status.processing {
+            background: #fef5e7;
+            color: #d69e2e;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .results-section {
+            grid-column: 1 / -1;
+        }
+
+        .result-box {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4299e1;
+        }
+
+        .transcription {
+            background: #e6fffa;
+            border-left-color: #38b2ac;
+        }
+
+        .ai-response {
+            background: #f0f8ff;
+            border-left-color: #4299e1;
+        }
+
+        .response.success {
+            background: #f0fff4;
+            border-left-color: #48bb78;
+        }
+
+        .response.error {
+            background: #fed7d7;
+            border-left-color: #f56565;
+        }
+
+        .chat-section {
+            grid-column: 1 / -1;
+        }
+
+        .chat-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #4299e1;
+        }
+
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .command-category {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .command-category h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .command-category ul {
+            list-style: none;
+        }
+
+        .command-category li {
+            padding: 5px 0;
+            color: #4a5568;
+            font-style: italic;
+        }
+
+        .ai-info {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f56565, #ed8936, #ecc94b, #48bb78);
+            transition: width 0.3s ease;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🤖 Control por Voz del Robot</h1>
-            <div id="status" class="status">
+            <h1>🤖🧠 Robot Explorador + IA</h1>
+            <div class="status">
                 <span id="whisper-status">Whisper: ⏳</span>
                 <span id="ros-status">ROS: ⏳</span>
+                <span id="ai-status">IA: ⏳</span>
             </div>
         </header>
 
-        <main>
+        <div class="ai-info">
+            <h3>🧠 Asistente IA Integrado</h3>
+            <p>Ahora puedes hablar naturalmente con tu robot. La IA entiende comandos y mantiene conversaciones!</p>
+        </div>
+
+        <div class="main-grid">
             <!-- Sección de Grabación de Voz -->
-            <section class="voice-section">
-                <h2>🎤 Grabación de Voz</h2>
+            <div class="section voice-section">
+                <h2>🎤 Control por Voz Inteligente</h2>
                 <div class="voice-controls">
                     <button id="recordBtn" class="btn btn-record">
-                        🎙️ Grabar Comando
+                        🎙️ Hablar con Robot
                     </button>
                     <button id="stopBtn" class="btn btn-stop" disabled>
                         ⏹️ Detener
                     </button>
                 </div>
                 <div id="recording-status" class="recording-status">
-                    Listo para grabar
+                    Listo para escuchar - Habla naturalmente
                 </div>
-            </section>
+            </div>
 
-            <!-- Sección de Subida de Archivo -->
-            <section class="upload-section">
-                <h2>📁 Subir Archivo de Audio</h2>
-                <div class="upload-controls">
-                    <input type="file" id="audioFile" accept="audio/*" class="file-input">
-                    <button id="uploadBtn" class="btn btn-upload">
-                        📤 Procesar Audio
+            <!-- Chat de Texto -->
+            <div class="section chat-section">
+                <h2>💬 Chat con IA</h2>
+                <div class="chat-container">
+                    <input type="text" id="chatInput" class="chat-input" 
+                           placeholder="Escribe tu mensaje al robot...">
+                    <button id="chatBtn" class="btn btn-chat">
+                        📤 Enviar
                     </button>
                 </div>
-            </section>
+            </div>
+        </div>
 
-            <!-- Resultados -->
-            <section class="results-section">
-                <h2>📝 Resultado</h2>
-                <div id="transcription" class="transcription">
-                    La transcripción aparecerá aquí...
-                </div>
-                <div id="response" class="response">
-                    La respuesta del sistema aparecerá aquí...
-                </div>
-            </section>
+        <!-- Subida de Archivo -->
+        <div class="section upload-section">
+            <h2>📁 Subir Archivo de Audio</h2>
+            <div class="upload-controls">
+                <input type="file" id="audioFile" accept="audio/*" class="file-input">
+                <button id="uploadBtn" class="btn btn-upload">
+                    📤 Procesar con IA
+                </button>
+            </div>
+        </div>
 
-            <!-- Comandos Disponibles -->
-            <section class="commands-section">
-                <h2>📋 Comandos Disponibles</h2>
-                <div class="commands-grid">
-                    <div class="command-category">
-                        <h3>🚀 Movimiento</h3>
-                        <ul>
-                            <li>"Adelante" / "Avanzar"</li>
-                            <li>"Atrás" / "Retroceder"</li>
-                            <li>"Izquierda" / "Derecha"</li>
-                            <li>"Parar" / "Detener"</li>
-                        </ul>
-                    </div>
-                    <div class="command-category">
-                        <h3>🗺️ Exploración</h3>
-                        <ul>
-                            <li>"Explorar" / "Mapear"</li>
-                            <li>"Pausar exploración"</li>
-                            <li>"Continuar exploración"</li>
-                        </ul>
-                    </div>
-                    <div class="command-category">
-                        <h3>ℹ️ Estado</h3>
-                        <ul>
-                            <li>"Estado" / "Status"</li>
-                            <li>"¿Dónde estás?"</li>
-                            <li>"Posición"</li>
-                        </ul>
-                    </div>
+        <!-- Resultados con IA -->
+        <div class="section results-section">
+            <h2>🎯 Resultados del Procesamiento IA</h2>
+            
+            <div id="transcription" class="result-box transcription" style="display: none;">
+                <strong>🗣️ Lo que dijiste:</strong>
+                <div class="transcription-text"></div>
+            </div>
+            
+            <div id="ai-analysis" class="result-box ai-response" style="display: none;">
+                <strong>🧠 Análisis IA:</strong>
+                <div class="ai-analysis-text"></div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: 0%"></div>
                 </div>
-            </section>
-        </main>
+                <small class="confidence-text">Confianza: 0%</small>
+            </div>
+            
+            <div id="robot-response" class="result-box response" style="display: none;">
+                <strong>🤖 Respuesta del Robot:</strong>
+                <div class="robot-response-text"></div>
+            </div>
+        </div>
+
+        <!-- Comandos Disponibles -->
+        <div class="section commands-section">
+            <h2>📋 Comandos y Capacidades</h2>
+            <div class="commands-grid">
+                <div class="command-category">
+                    <h3>🚀 Movimiento Natural</h3>
+                    <ul>
+                        <li>"Ve hacia adelante"</li>
+                        <li>"Retrocede un poco"</li>
+                        <li>"Gira a la izquierda"</li>
+                        <li>"Para ahí"</li>
+                        <li>"Muévete más rápido"</li>
+                    </ul>
+                </div>
+                <div class="command-category">
+                    <h3>🗺️ Exploración</h3>
+                    <ul>
+                        <li>"Explora esta área"</li>
+                        <li>"Mapea el entorno"</li>
+                        <li>"Para de explorar"</li>
+                        <li>"Continúa el mapeo"</li>
+                    </ul>
+                </div>
+                <div class="command-category">
+                    <h3>💬 Conversacional</h3>
+                    <ul>
+                        <li>"¿Cómo estás?"</li>
+                        <li>"¿Qué puedes hacer?"</li>
+                        <li>"Cuéntame sobre el mapa"</li>
+                        <li>"¿Dónde te encuentras?"</li>
+                    </ul>
+                </div>
+                <div class="command-category">
+                    <h3>🧠 IA Avanzada</h3>
+                    <ul>
+                        <li>Comprende lenguaje natural</li>
+                        <li>Mantiene conversaciones</li>
+                        <li>Clasifica intenciones</li>
+                        <li>Responde contextualmente</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="/static/script.js"></script>
